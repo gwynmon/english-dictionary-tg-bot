@@ -11,6 +11,7 @@ import requests
 import random
 import datetime
 from typing import Dict, List, Optional, Any
+from pathlib import Path
 from dotenv import load_dotenv
 from googletrans import Translator as GoogleTranslator
 import deepl
@@ -22,7 +23,7 @@ from telegram.ext import (
 )
 
 # === ИНИЦИАЛИЗАЦИЯ ===
-load_dotenv('.env')
+load_dotenv(Path(__file__).parent / '.env')
 
 google_translator = GoogleTranslator()
 DEEPL_API_KEY = os.getenv('DEEPL_API_KEY')
@@ -1022,8 +1023,20 @@ def main():
     logger.info("Ежедневное напоминание настроено на 20:00 UTC")
     
     logger.info("Бот запущен...")
+
+    WEBHOOK_URL = os.getenv('WEBHOOK_URL')
+    print(f"DEBUG: WEBHOOK_URL = '{WEBHOOK_URL}'")  # Временная отладка
     try:
-        application.run_polling()
+        if False:  # Временно отключаем webhooks для тестирования
+            logger.info(f"Запускаем в webhook-режиме (WEBHOOK_URL={WEBHOOK_URL})")
+            application.run_webhook(
+                listen="::",
+                port=8443,
+                webhook_url=WEBHOOK_URL
+            )
+        else:
+            logger.info("Запускаем в polling-режиме для тестирования")
+            application.run_polling()
     except Exception as e:
         logger.critical(f"Критическая ошибка при запуске бота: {e}")
         raise
